@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/2sinx/shenyu-client-go/shenyugin"
 	"github.com/gin-gonic/gin"
-	"shenyu-client-go/shenyugin"
 )
 
 var shenyuConfig = shenyugin.Config{

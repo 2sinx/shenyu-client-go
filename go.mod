@@ -1,4 +1,4 @@
-module shenyu-client-go
+module github.com/2sinx/shenyu-client-go
 
 go 1.25.0
 
