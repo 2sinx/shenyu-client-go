@@ -1,4 +1,4 @@
-package shenyugin
+package shenyu
 
 import (
 	"context"
@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	shenyu "shenyu-client-go"
 )
 
 const (
@@ -29,30 +28,13 @@ const (
 	defaultReadHeaderTimeout = 5 * time.Second
 )
 
-// Config contains the common ShenYu and Gin application settings.
-type Config struct {
-	Admin       string
-	Username    string
-	Password    string
-	AppName     string
-	ContextPath string
-	Host        string
-	Port        int
-
-	HeartbeatInterval time.Duration
-	ShutdownTimeout   time.Duration
-	ReadHeaderTimeout time.Duration
-
-	Router *gin.Engine
-}
-
 // App wraps a Gin engine and keeps ShenYu registration lifecycle out of business startup code.
 type App struct {
 	Config     Config
-	Client     *shenyu.Client
+	Client     *Client
 	Router     *gin.Engine
-	uri        shenyu.URIRegisterDTO
-	interfaces []shenyu.MetaDataRegisterDTO
+	uri        URIRegisterDTO
+	interfaces []MetaDataRegisterDTO
 }
 
 // New creates an App with explicit configuration.
@@ -63,11 +45,11 @@ func New(config Config) (*App, error) {
 		router = gin.Default()
 	}
 
-	client, err := shenyu.NewClient(shenyu.Config{
+	client, err := NewClient(Config{
 		ServerList: config.Admin,
 		Username:   config.Username,
 		Password:   config.Password,
-		MetadataDefaults: shenyu.MetaDataRegisterDTO{
+		MetadataDefaults: MetaDataRegisterDTO{
 			AppName:     config.AppName,
 			ContextPath: config.ContextPath,
 			ServiceName: config.AppName,
@@ -79,14 +61,14 @@ func New(config Config) (*App, error) {
 		return nil, err
 	}
 
-	uri := shenyu.URIRegisterDTO{
+	uri := URIRegisterDTO{
 		Protocol:    "http",
 		AppName:     config.AppName,
 		ContextPath: config.ContextPath,
-		RPCType:     shenyu.RPCTypeHTTP,
+		RPCType:     RPCTypeHTTP,
 		Host:        config.Host,
 		Port:        config.Port,
-		EventType:   shenyu.EventRegister,
+		EventType:   EventRegister,
 	}
 
 	return &App{
@@ -124,7 +106,7 @@ func (a *App) DELETE(path string, pathDesc string, handlers ...gin.HandlerFunc) 
 
 // Handle registers a Gin route and records the matching ShenYu metadata.
 func (a *App) Handle(method string, path string, pathDesc string, handlers ...gin.HandlerFunc) gin.IRoutes {
-	a.interfaces = append(a.interfaces, shenyu.MetaDataRegisterDTO{
+	a.interfaces = append(a.interfaces, MetaDataRegisterDTO{
 		Path:       path,
 		PathDesc:   pathDesc,
 		MethodName: method,
@@ -197,6 +179,9 @@ func (a *App) sendHeartbeat(ctx context.Context) {
 }
 
 func withDefaults(config Config) Config {
+	if config.Admin == "" {
+		config.Admin = config.ServerList
+	}
 	if config.Admin == "" {
 		config.Admin = defaultAdmin
 	}

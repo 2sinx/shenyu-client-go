@@ -22,12 +22,12 @@ import (
 	"log"
 	"net/http"
 
+	shenyu "github.com/2sinx/shenyu-client-go"
 	"github.com/gin-gonic/gin"
-	"shenyu-client-go/shenyugin"
 )
 
 func main() {
-	app, err := shenyugin.New(shenyugin.Config{
+	app, err := shenyu.New(shenyu.Config{
 		Admin:       "http://localhost:9095",
 		Username:    "admin",
 		Password:    "123456",
@@ -49,7 +49,7 @@ func main() {
 }
 ```
 
-`shenyugin` 会在 `Run` 时自动完成 URI 注册、metadata 注册、heartbeat、退出下线和 Gin server 优雅关闭。
+`shenyu` 会在 `Run` 时自动完成 URI 注册、metadata 注册、heartbeat、退出下线和 Gin server 优雅关闭。
 
 ## Gin Example
 
@@ -58,4 +58,4 @@ go run ./example
 ```
 
 示例服务会启动 `GET /hello`，并在启动时注册 URI 和 metadata 到 ShenYu admin。
-服务注册的 `host` 可以通过 `shenyugin.Config.Host` 显式配置；如果为空，会按访问 `Admin` 的本机路由推断，最后退回到非 loopback 网卡 IPv4。
+服务注册的 `host` 可以通过 `shenyu.Config.Host` 显式配置；如果为空，会按访问 `Admin` 的本机路由推断，最后退回到非 loopback 网卡 IPv4。

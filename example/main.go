@@ -5,11 +5,11 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/2sinx/shenyu-client-go/shenyugin"
+	shenyu "github.com/2sinx/shenyu-client-go"
 	"github.com/gin-gonic/gin"
 )
 
-var shenyuConfig = shenyugin.Config{
+var shenyuConfig = shenyu.Config{
 	Admin:       "http://localhost:9095",
 	Username:    "admin",
 	Password:    "123456",
@@ -26,7 +26,7 @@ func hello(c *gin.Context) {
 
 func main() {
 	gin.SetMode(gin.ReleaseMode)
-	app, err := shenyugin.New(shenyuConfig)
+	app, err := shenyu.New(shenyuConfig)
 	if err != nil {
 		log.Fatalf("create shenyu gin app: %v", err)
 	}

@@ -1,14 +1,23 @@
 package shenyu
 
-import "time"
+import (
+	"time"
 
-// Config describes the ShenYu admin HTTP register center.
+	"github.com/gin-gonic/gin"
+)
+
+// Config describes the ShenYu admin HTTP register center and optional Gin app settings.
 type Config struct {
 	// ServerList accepts ShenYu-style comma-separated admin addresses.
 	ServerList  string
 	ServerLists []string
+	Admin       string
 	Username    string
 	Password    string
+	AppName     string
+	ContextPath string
+	Host        string
+	Port        int
 
 	// Optional AES-CBC parameters compatible with ShenYu Java client password encryption.
 	AESSecretKey string
@@ -19,6 +28,12 @@ type Config struct {
 
 	// MetadataDefaults is applied by PersistInterface when a field is not set.
 	MetadataDefaults MetaDataRegisterDTO
+
+	HeartbeatInterval time.Duration
+	ShutdownTimeout   time.Duration
+	ReadHeaderTimeout time.Duration
+
+	Router *gin.Engine
 }
 
 // URIRegisterDTO is compatible with ShenYu URIRegisterDTO.
