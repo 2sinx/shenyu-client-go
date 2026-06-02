@@ -54,7 +54,7 @@ func main() {
 ## Gin Example
 
 ```bash
-go run ./test/gin-server
+go run ./example
 ```
 
 示例服务会启动 `GET /hello`，并在启动时注册 URI 和 metadata 到 ShenYu admin。

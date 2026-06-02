@@ -48,9 +48,9 @@ type Config struct {
 
 // App wraps a Gin engine and keeps ShenYu registration lifecycle out of business startup code.
 type App struct {
-	config     Config
-	client     *shenyu.Client
-	router     *gin.Engine
+	Config     Config
+	Client     *shenyu.Client
+	Router     *gin.Engine
 	uri        shenyu.URIRegisterDTO
 	interfaces []shenyu.MetaDataRegisterDTO
 }
@@ -90,16 +90,16 @@ func New(config Config) (*App, error) {
 	}
 
 	return &App{
-		config: config,
-		client: client,
-		router: router,
+		Config: config,
+		Client: client,
+		Router: router,
 		uri:    uri,
 	}, nil
 }
 
 // Engine returns the underlying Gin engine for advanced route configuration.
 func (a *App) Engine() *gin.Engine {
-	return a.router
+	return a.Router
 }
 
 // GET registers a Gin GET route and its ShenYu metadata.
@@ -129,7 +129,7 @@ func (a *App) Handle(method string, path string, pathDesc string, handlers ...gi
 		PathDesc:   pathDesc,
 		MethodName: method,
 	})
-	return a.router.Handle(method, path, handlers...)
+	return a.Router.Handle(method, path, handlers...)
 }
 
 // Run registers the service to ShenYu, starts heartbeat, runs Gin, and unregisters on shutdown.
@@ -145,9 +145,9 @@ func (a *App) Run(ctx context.Context) error {
 	defer stop()
 
 	server := &http.Server{
-		Addr:              ":" + strconv.Itoa(a.config.Port),
-		Handler:           a.router,
-		ReadHeaderTimeout: a.config.ReadHeaderTimeout,
+		Addr:              ":" + strconv.Itoa(a.Config.Port),
+		Handler:           a.Router,
+		ReadHeaderTimeout: a.Config.ReadHeaderTimeout,
 	}
 
 	go a.sendHeartbeat(signalCtx)
@@ -161,18 +161,18 @@ func (a *App) Run(ctx context.Context) error {
 
 	<-signalCtx.Done()
 
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), a.config.ShutdownTimeout)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), a.Config.ShutdownTimeout)
 	defer cancel()
 
-	return errors.Join(a.client.Close(shutdownCtx), server.Shutdown(shutdownCtx))
+	return errors.Join(a.Client.Close(shutdownCtx), server.Shutdown(shutdownCtx))
 }
 
 func (a *App) register(ctx context.Context) error {
-	if err := a.client.PersistURI(ctx, a.uri); err != nil {
+	if err := a.Client.PersistURI(ctx, a.uri); err != nil {
 		return err
 	}
 	for _, metadata := range a.interfaces {
-		if err := a.client.PersistInterface(ctx, metadata); err != nil {
+		if err := a.Client.PersistInterface(ctx, metadata); err != nil {
 			return err
 		}
 	}
@@ -180,14 +180,14 @@ func (a *App) register(ctx context.Context) error {
 }
 
 func (a *App) sendHeartbeat(ctx context.Context) {
-	ticker := time.NewTicker(a.config.HeartbeatInterval)
+	ticker := time.NewTicker(a.Config.HeartbeatInterval)
 	defer ticker.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			if err := a.client.SendHeartbeat(ctx, a.uri); err != nil {
+			if err := a.Client.SendHeartbeat(ctx, a.uri); err != nil {
 				log.Printf("send heartbeat to shenyu failed appName=%s host=%s port=%d: %v", a.uri.AppName, a.uri.Host, a.uri.Port, err)
 				continue
 			}

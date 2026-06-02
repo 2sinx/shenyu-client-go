@@ -25,13 +25,12 @@ func hello(c *gin.Context) {
 }
 
 func main() {
+	gin.SetMode(gin.ReleaseMode)
 	app, err := shenyugin.New(shenyuConfig)
 	if err != nil {
 		log.Fatalf("create shenyu gin app: %v", err)
 	}
-
 	app.GET("/hello", "gin hello api", hello)
-
 	if err := app.Run(context.Background()); err != nil {
 		log.Fatalf("run shenyu gin app: %v", err)
 	}
